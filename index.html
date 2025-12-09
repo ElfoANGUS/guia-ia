@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enciclopedia IA - v7.0</title>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sec: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            padding: 20px;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* CABECERA */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        h1 { margin: 0; color: var(--primary); font-size: 2.2rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        
+        /* Etiqueta de versión */
+        .version-tag { 
+            display: inline-block; 
+            background: #e0e7ff; 
+            color: var(--primary); 
+            padding: 4px 10px; 
+            border-radius: 20px; 
+            font-size: 0.8rem; 
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .subtitle { color: var(--text-sec); margin-top: 10px; margin-bottom: 25px; }
+
+        /* BUSCADOR */
+        .search-box {
+            background: #f1f5f9;
+            padding: 12px 20px;
+            border-radius: 50px;
+            border: 2px solid #e2e8f0;
+            max-width: 100%;
+            margin: 0 auto; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input#search {
+            width: 100%;
+            border: none;
+            font-size: 16px;
+            outline: none;
+            background: transparent;
+            color: #334155;
+        }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* TARJETA */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #f1f5f9;
+        }
+
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(to right, #f8fafc, #fff);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        /* ESTILO PARA LOS LOGOS */
+        .logo-box {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            padding: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-size: 35px; /* Para los emojis/logos de texto */
+        }
+
+        .company-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-text h2 { margin: 0; font-size: 1.4rem; }
+        .header-text .meta { font-size: 0.85rem; color: var(--text-sec); display: block; margin-top: 2px; }
+
+        .card-body { padding: 20px; flex-grow: 1; }
+
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            display: block;
+            border-bottom: 2px solid #eff6ff;
+            padding-bottom: 2px;
+            width: fit-content;
+        }
+
+        .card-body p { margin: 0 0 10px 0; font-size: 0.95rem; line-height: 1.6; color: #334155; }
+
+        .btn-link {
+            display: block;
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: auto;
+            transition: background 0.2s;
+        }
+        .btn-link:hover { background: #1d4ed8; }
+
+        /* Etiquetas */
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-top: 5px; }
+        .bg-blue { background: #dbeafe; color: #1e40af; }
+        .bg-green { background: #dcfce7; color: #166534; }
+        .bg-red { background: #fee2e2; color: #991b1b; }
+        .bg-yellow { background: #fef9c3; color: #854d0e; }
+
+        .hidden { display: none !important; }
+        #countDisplay { font-size: 0.85rem; color: #94a3b8; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🤖 Enciclopedia IA <div class="version-tag">v7.0</div></h1>
+        <p class="subtitle">Guía visual lista para compartir</p>
+        
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="search" placeholder="Busca por modelo, creador o función...">
+        </div>
+        <div id="countDisplay">Mostrando todos los modelos</div>
+    </header>
+
+    <div class="grid">
+
+        <article class="card" data-keywords="chatgpt openai sam altman voz canvas">
+            <div class="card-header">
+                <div class="logo-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/OpenAI_Logo.svg/512px-OpenAI_Logo.svg.png" 
+                         alt="OpenAI" class="company-logo">
+                </div>
+                <div class="header-text">
+                    <h2>ChatGPT 🇺🇸</h2>
+                    <span class="meta">Empresa: <strong>OpenAI</strong></span>
+                    <span class="badge bg-blue">Líder Estándar</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="section-title">📜 Historia</span>
+                <p>OpenAI nació en 2015 como una ONG (con ayuda de Elon Musk) para "salvar a la humanidad". En 2019, Sam Altman la transformó en una empresa con fines de lucro para recibir inversión de Microsoft. En 2022 lanzaron ChatGPT y cambiaron el mundo.</p>
+                
+                <span class="section-title">✨ Superpoderes</span>
+                <p>Es el "navaja suiza". Destaca por su <strong>Modo de Voz</strong> (puedes hablarle como a un humano) y <strong>Canvas</strong> (para escribir y programar en una interfaz visual).</p>
+                
+                <span class="section-title">🏆 ¿Por qué es el mejor?</span>
+                <p>Por su equilibrio. No es el mejor en todo, pero es un 9/10 en casi todo.</p>
+            </div>
+            <a href="https://chatgpt.com" target="_blank" class="btn-link">Ir a ChatGPT ↗</a>
+        </article>
+
+
+        <article class="card" data-keywords="gemini google deepmind demis hassabis 1m tokens">
+            <div class="card-header">
+                <div class="logo-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Google_Gemini_logo.svg/512px-Google_Gemini_logo.svg.png" 
+                         alt="Gemini" class="company-logo">
+                </div>
+                <div class="header-text">
+                    <h2>Gemini 🇺🇸</h2>
+                    <span class="meta">Empresa: <strong>Google DeepMind</strong></span>
+                    <span class="badge bg-blue">Memoria Infinita</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="section-title">📜 Historia</span>
+                <p>Nace de la fusión de Google Brain (EE.UU) y DeepMind (Londres). Google iba retrasado tras la salida de ChatGPT y activó un "Código Rojo", fusionando sus mejores equipos para crear el modelo más potente jamás hecho.</p>
+                
+                <span class="section-title">✨ Superpoderes</span>
+                <p><strong>Ventana de Contexto:</strong> Hasta 2 millones de tokens. Puedes subirle 10 libros, 2 horas de video o miles de líneas de código y lo recuerda todo.</p>
+                
+                <span class="section-title">🏆 ¿Por qué es el mejor?</span>
+                <p>Para tareas masivas. Si tienes que analizar muchos documentos o videos a la vez, no tiene rival.</p>
+            </div>
+            <a href="https://gemini.google.com" target="_blank" class="btn-link">Ir a Gemini ↗</a>
+        </article>
+
+        <article class="card" data-keywords="grok xai elon musk twitter finanzas">
+            <div class="card-header">
+                <div class="logo-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/XAI-Logo.svg/512px-XAI-Logo.svg.png" 
+                         alt="xAI" class="company-logo">
+                </div>
+                <div class="header-text">
+                    <h2>Grok 🇺🇸</h2>
+                    <span class="meta">Empresa: <strong>xAI (Musk)</strong></span>
+                    <span class="badge bg-yellow">Tiempo Real</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="section-title">📜 Historia</span>
+                <p>Elon Musk co-fundó OpenAI en 2015 pero se fue en 2018 peleado con la directiva. Prometió crear una IA "que busque la verdad máxima" sin censura política (o "woke", como él dice). Compró miles de GPUs y usó los datos de Twitter para entrenar a Grok.</p>
+                
+                <span class="section-title">✨ Superpoderes</span>
+                <p>Acceso directo a <strong>X (Twitter)</strong>. Sabe lo que está pasando en el mundo AHORA MISMO (un terremoto, una caída de bolsa) antes que las noticias.</p>
+                
+                <span class="section-title">🏆 ¿Por qué es el mejor?</span>
+                <p>Para noticias de última hora, finanzas y usuarios que buscan humor ácido sin filtros.</p>
+            </div>
+            <a href="https://x.com/i/grok" target="_blank" class="btn-link">Ir a Grok ↗</a>
+        </article>
+        
+        <article class="card" data-keywords="claude anthropic amodei escritura">
+            <div class="card-header">
+                <div class="logo-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Anthropic_logo.svg/512px-Anthropic_logo.svg.png" 
+                         alt="Anthropic" class="company-logo">
+                </div>
+                <div class="header-text">
+                    <h2>Claude 🇺🇸</h2>
+                    <span class="meta">Empresa: <strong>Anthropic</strong></span>
+                    <span class="badge bg-green">Escritura Humana</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="section-title">📜 Historia</span>
+                <p>Dario y Daniela Amodei eran jefes en OpenAI. Se fueron porque creían que ChatGPT se estaba lanzando demasiado rápido y sin seguridad. Fundaron Anthropic con la filosofía de "IA Constitucional" (una IA que sigue reglas éticas estrictas).</p>
+                
+                <span class="section-title">✨ Superpoderes</span>
+                <p>Es el mejor <strong>escritor</strong>. Sus textos no suenan robóticos. Además, tiene la mejor capacidad de programación visual con la función "Artifacts".</p>
+                
+                <span class="section-title">🏆 ¿Por qué es el mejor?</span>
+                <p>Para redactar emails, ensayos o programar webs limpias sin errores.</p>
+            </div>
+            <a href="https://claude.ai" target="_blank" class="btn-link">Ir a Claude ↗</a>
+        </article>
+
+        <article class="card" data-keywords="copilot microsoft satya nadella office">
+            <div class="card-header">
+                <div class="logo-box">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/512px-Microsoft_logo.svg.png" 
+                         alt="Microsoft" class="company-logo">
+                </div>
+                <div class="header-text">
+                    <h2>Copilot 🇺🇸</h2>
+                    <span class="meta">Empresa: <strong>Microsoft</strong></span>
+                    <span class="badge bg-blue">Productividad</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="section-title">📜 Historia</span>
+                <p>Microsoft invirtió 13.000 millones en OpenAI. A cambio, obtuvo el derecho de meter el cerebro de GPT-4 dentro de Windows y Office. Renombraron a "Bing Chat" como Copilot para unificarlo todo.</p>
+                
+                <span class="section-title">✨ Superpoderes</span>
+                <p>Vivir dentro de tu <strong>Excel, Word y PowerPoint</strong>. Tiene acceso (seguro) a tus correos de empresa para ayudarte a trabajar.</p>
+                
+                <span class="section-title">🏆 ¿Por qué es el mejor?</span>
+                <p>Para entornos corporativos y de oficina. Nadie le gana haciendo PowerPoints automáticos.</p>
+            </div>
+            <a href="https://copilot.microsoft.com" target="_blank" class="btn-link">Ir a Copilot ↗</a>
+        </article>
+
+        <article class="card" data-keywords="deepseek china razonamiento logica">
+            <div class="card-header">
+                <div class="logo-box" style="background: #f0f9ff;">
+                    🐋
+                </div>
+                <div class="header-text">
+                    <h2>DeepSeek 🇨🇳</h2>
+                    <span class="meta">Origen: <strong>China</strong></span>
+                    <span class="badge bg-red">Lógica Pura</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <span class="section-title">📜 Historia</span>
+                <p>Surgió de un fondo de inversión chino (High-Flyer). Sorprendieron al mundo en 2024 lanzando el modelo "R1", que igualaba a los modelos americanos en matemáticas pero siendo <strong>Open Source</strong> (código abierto) y muchísimo más barato de entrenar.</p>
+                
+                <span class="section-title">✨ Superpoderes</span>
+                <p>El <strong>"Thinking Process"</strong>. Antes de responder, te muestra lo que está pensando. Se corrige a sí mismo si comete un error lógico.</p>
+                
+                <span class="section-title">🏆 ¿Por qué es el mejor?</span>
+                <p>Para matemáticas complejas, física, acertijos lógicos y para desarrolladores que quieren IA barata.</p>
+            </div>
+            <a href="https://chat.deepseek.com" target="_blank" class="btn-link">Ir a DeepSeek ↗</a>
+        </article>
+
+    </div>
+
+    <script>
+        const input = document.getElementById('search');
+        const cards = document.querySelectorAll('.card');
+        const count = document.getElementById('countDisplay');
+
+        function clean(text) {
+            return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        input.addEventListener('input', (e) => {
+            const term = clean(e.target.value);
+            let visible = 0;
+
+            cards.forEach(card => {
+                const text = clean(card.innerText + " " + card.getAttribute('data-keywords'));
+                if (text.includes(term)) {
+                    card.classList.remove('hidden');
+                    visible++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            count.innerText = term ? `Encontrados: ${visible}` : `Mostrando ${visible} modelos`;
+        });
+    </script>
+
+</body>
+</html>
